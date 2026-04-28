@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nis Qadam — НИС-ке дайындық</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: { syne: ['Syne','sans-serif'], dm: ['DM Sans','sans-serif'] },
+      colors: {
+        brand: { 50:'#f0f9ff',100:'#e0f2fe',200:'#bae6fd',300:'#7dd3fc',400:'#38bdf8',500:'#0ea5e9',600:'#0284c7',700:'#0369a1',800:'#075985',900:'#0c4a6e' },
+        gold: { 400:'#fbbf24',500:'#f59e0b',600:'#d97706' },
+        emerald: { 400:'#34d399',500:'#10b981' },
+        rose: { 400:'#fb7185',500:'#f43f5e' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;transition:background .3s,color .3s}
+  .dark body{background:#0a0f1e;color:#e2e8f0}
+  :root{--bg:#f8fafc;--surface:#ffffff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#0ea5e9}
+  .dark{--bg:#0a0f1e;--surface:#111827;--border:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8}
+  body{background:var(--bg);color:var(--text)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px}
+  .sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:10px;cursor:pointer;transition:all .2s;font-family:'DM Sans';font-weight:500;font-size:14px;color:var(--muted);white-space:nowrap}
+  .sidebar-link:hover{background:rgba(14,165,233,.1);color:var(--accent)}
+  .sidebar-link.active{background:rgba(14,165,233,.15);color:var(--accent);font-weight:600}
+  .btn-primary{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-family:'DM Sans';font-weight:600;cursor:pointer;transition:all .2s}
+  .btn-primary:hover{opacity:.85;transform:translateY(-1px)}
+  .btn-ghost{background:transparent;border:1px solid var(--border);border-radius:10px;padding:10px 20px;font-family:'DM Sans';font-weight:500;cursor:pointer;transition:all .2s;color:var(--text)}
+  .btn-ghost:hover{background:rgba(14,165,233,.08);border-color:var(--accent)}
+  .progress-bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#38bdf8);transition:width .8s cubic-bezier(.4,0,.2,1)}
+  .tab-btn{padding:8px 20px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans';font-weight:500;font-size:14px;transition:all .2s;background:transparent;color:var(--muted)}
+  .tab-btn.active{background:var(--accent);color:#fff}
+  .quiz-option{border:1px solid var(--border);border-radius:12px;padding:14px 18px;cursor:pointer;transition:all .2s;background:var(--surface);font-family:'DM Sans';font-size:15px;text-align:left;width:100%;color:var(--text)}
+  .quiz-option:hover:not(:disabled){border-color:var(--accent);background:rgba(14,165,233,.06)}
+  .quiz-option.correct{border-color:#10b981;background:rgba(16,185,129,.1);color:#10b981}
+  .quiz-option.wrong{border-color:#f43f5e;background:rgba(244,63,94,.1);color:#f43f5e}
+  .rank-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;font-family:'Syne'}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in{animation:fadeIn .4s ease forwards}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .pulse{animation:pulse 2s infinite}
+  .scrollbar-thin::-webkit-scrollbar{width:5px}
+  .scrollbar-thin::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+  @keyframes ring{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .ring-anim{animation:ring .6s ease}
+  .glass{background:rgba(255,255,255,.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08)}
+  .dark .glass{background:rgba(255,255,255,.03)}
+  .stat-bar-wrap{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .stat-bar-bg{flex:1;height:10px;background:var(--border);border-radius:99px;overflow:hidden}
+  .stat-bar-fill{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+  input[type=text],input[type=number],textarea,select{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-family:'DM Sans';font-size:14px;color:var(--text);outline:none;transition:border .2s;width:100%}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+  .leaderboard-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;transition:background .2s}
+  .leaderboard-row:hover{background:rgba(14,165,233,.06)}
+  .timer-circle{width:72px;height:72px;border-radius:50%;border:4px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne';font-size:22px;font-weight:700;position:relative}
+  .timer-fill{position:absolute;inset:0;border-radius:50%;border:4px solid var(--accent);clip-path:inset(0 50% 0 0)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// ─── CONSTANTS ──────────────────────────────────────────────────────────────
+const RANKS = [
+  { name:'Білімкер', min:0, color:'#94a3b8', icon:'🌱' },
+  { name:'Зерек', min:200, color:'#3b82f6', icon:'⚡' },
+  { name:'Дарын', min:500, color:'#8b5cf6', icon:'🔮' },
+  { name:'Шебер', min:1000, color:'#f59e0b', icon:'🏆' },
+  { name:'Қыран', min:2000, color:'#ef4444', icon:'🦅' },
+];
+
+const SUBJECTS = [
+  { id:'math', label:'Математика', icon:'📐', color:'#0ea5e9' },
+  { id:'science', label:'Жаратылыс', icon:'🔬', color:'#10b981' },
+  { id:'kazakh', label:'Қазақша', icon:'📖', color:'#f59e0b' },
+  { id:'russian', label:'Орысша', icon:'📚', color:'#8b5cf6' },
+  { id:'english', label:'Ағылшынша', icon:'🌍', color:'#ec4899' },
+];
+
+const QUIZ_QUESTIONS = [
+  { id:1, subject:'math', q:'2x + 6 = 14. x = ?', opts:['3','4','5','6'], ans:1, exp:'2x = 14 − 6 = 8, x = 4' },
+  { id:2, subject:'math', q:'Үшбұрыштың бұрыштарының қосындысы неге тең?', opts:['90°','180°','270°','360°'], ans:1, exp:'Кез-келген үшбұрыштың бұрыштарының қосындысы 180°-қа тең.' },
+  { id:3, subject:'math', q:'15%-ы 60-тың нешесіне тең?', opts:['6','8','9','12'], ans:2, exp:'60 × 0.15 = 9' },
+  { id:4, subject:'math', q:'3² + 4² = ?', opts:['20','25','30','49'], ans:1, exp:'9 + 16 = 25 (Пифагор теоремасы!)' },
+  { id:5, subject:'math', q:'Ең кіші жай сан қайсы?', opts:['0','1','2','3'], ans:2, exp:'2 — ең кіші жай сан, себебі тек 1 мен өзіне бөлінеді.' },
+  { id:6, subject:'math', q:'72 ÷ 8 × 3 = ?', opts:['27','24','3','9'], ans:0, exp:'72 ÷ 8 = 9, 9 × 3 = 27' },
+  { id:7, subject:'science', q:'Фотосинтез үшін не қажет?', opts:['Су және СО₂','Тек оттегі','Су және N₂','CO₂ және N₂'], ans:0, exp:'Өсімдіктер күн жарығы, су (H₂O) және СО₂ арқылы фотосинтез жасайды.' },
+  { id:8, subject:'science', q:'Жер планетасы Күнді неше күнде айналып өтеді?', opts:['265','365','300','400'], ans:1, exp:'Жер Күнді шамамен 365.25 күнде айналып өтеді.' },
+  { id:9, subject:'science', q:'Адам денесінде неше сүйек бар (ересек)?', opts:['206','156','306','256'], ans:0, exp:'Ересек адамда 206 сүйек болады.' },
+  { id:10, subject:'science', q:'H₂O — бұл қандай зат?', opts:['Тұз','Су','Қышқыл','Оттегі'], ans:1, exp:'H₂O — судың химиялық формуласы (2 сутек + 1 оттегі).' },
+  { id:11, subject:'science', q:'Ең үлкен планета қайсы?', opts:['Сатурн','Марс','Юпитер','Уран'], ans:2, exp:'Юпитер — Күн жүйесіндегі ең үлкен планета.' },
+  { id:12, subject:'kazakh', q:'"Жақсы" сөзінің синонимі?', opts:['Жаман','Керемет','Бос','Ескі'], ans:1, exp:'"Жақсы" және "керемет" мағынасы жақын сөздер — синонимдер.' },
+  { id:13, subject:'kazakh', q:'"Күн" сөзі қандай сөз табына жатады?', opts:['Етістік','Сын есім','Зат есім','Үстеу'], ans:2, exp:'"Күн" — заттың атауы, демек зат есім.' },
+  { id:14, subject:'kazakh', q:'Абайдың толық аты-жөні?', opts:['Абай Қонабаев','Абай Құнанбаев','Абай Байтасов','Абай Алтынсарин'], ans:1, exp:'Ұлы ақынның толық аты — Ибраһим (Абай) Құнанбайұлы.' },
+  { id:15, subject:'russian', q:'Сколько букв в русском алфавите?', opts:['32','33','34','31'], ans:1, exp:'В русском алфавите 33 буквы: 10 гласных, 21 согласная, ъ, ь.' },
+  { id:16, subject:'russian', q:'Какое слово является антонимом слова "горячий"?', opts:['Тёплый','Холодный','Жаркий','Мокрый'], ans:1, exp:'"Холодный" — антоним слова "горячий".' },
+  { id:17, subject:'english', q:'What is the plural of "child"?', opts:['childs','childes','children','child'], ans:2, exp:'"Child" has an irregular plural: children.' },
+  { id:18, subject:'english', q:'Choose the correct form: "She ___ to school every day."', opts:['go','goes','going','gone'], ans:1, exp:'With "she/he/it" in Present Simple, we add -s: goes.' },
+  { id:19, subject:'english', q:'What does "enormous" mean?', opts:['Small','Average','Huge','Fast'], ans:2, exp:'"Enormous" means very large or huge.' },
+  { id:20, subject:'math', q:'Квадраттың ауданы S = 36 см². Қабырғасы қанша?', opts:['4','6','9','12'], ans:1, exp:'S = a², 36 = a², a = 6 см.' },
+  { id:21, subject:'science', q:'Қандай металл суда ерийді?', opts:['Алтын','Темір','Натрий','Мыс'], ans:2, exp:'Натрий (Na) — сумен тез реакцияға кіреді, тіпті жанады!' },
+  { id:22, subject:'english', q:'"I have been studying for 3 hours." — Бұл қандай шақ?', opts:['Past Simple','Present Perfect Continuous','Future Simple','Past Perfect'], ans:1, exp:'"Have been + V-ing" — Present Perfect Continuous шағы.' },
+];
+
+const VIDEOS = [
+  { id:'v1', title:'Математика: Теңдеулер 6-сынып', channel:'Bilim Land', ytId:'kqVLBN3f4ag', subj:'math', dur:'14:32' },
+  { id:'v2', title:'Жаратылыс: Фотосинтез және өсімдіктер', channel:'NIS Channel', ytId:'O4QF1GCuSMI', subj:'science', dur:'11:05' },
+  { id:'v3', title:'Қазақ тілі: Сөз таптары', channel:'Oqulyq', ytId:'7NOSDKb0HlU', subj:'kazakh', dur:'18:20' },
+  { id:'v4', title:'English: Present Tenses explained', channel:'BBC Learning', ytId:'jO-QkEYmLAo', subj:'english', dur:'09:45' },
+  { id:'v5', title:'Математика: Геометрия негіздері', channel:'Bilim Land', ytId:'iUGjWHAD2fo', subj:'math', dur:'21:10' },
+  { id:'v6', title:'Орыс тілі: Сөз таптары', channel:'Oqulyq', ytId:'3iBpFVRoZWQ', subj:'russian', dur:'16:30' },
+];
+
+const THEORY_BLOCKS = {
+  math: [
+    { title:'Теңдеулер мен өрнектер', body:'Теңдеу — математикалық өрнектер тендіктен тұратын жазба. 6-сыныпта бір белгісізді теңдеулер, brackets ашу, бөлшекті теңдеулер үйренеміз. Мысал: 3(x+2) = 15 → 3x+6 = 15 → 3x = 9 → x = 3.' },
+    { title:'Үлес және пайыз', body:'Пайыз — бүтіннің 100-ден бір бөлігі. 20% деп жазу 0.20 немесе 20/100 дегенді білдіреді. Формула: Мөлшер = Бүтін × Пайыз ÷ 100.' },
+    { title:'Геометрия негіздері', body:'Аудан формулалары: Квадрат = a², Тіктөртбұрыш = a×b, Үшбұрыш = (a×h)/2, Шеңбер = πr². Периметр — пішіннің барлық қабырғаларының қосындысы.' },
+  ],
+  science: [
+    { title:'Жасуша — тіршіліктің негізі', body:'Жасуша — барлық тіршілік иелерінің негізгі құрылыс бірлігі. Жасуша ядросы, митохондрия, хлоропластар (өсімдіктерде) болады. Жасуша теориясын Шлейден мен Шванн ашты (1838-1839).' },
+    { title:'Фотосинтез', body:'6CO₂ + 6H₂O + жарық → C₆H₁₂O₆ + 6O₂. Өсімдіктер күн жарығын пайдалану арқылы СО₂ мен суды глюкоза мен оттегіге айналдырады. Хлоропластта болады.' },
+    { title:'Күн жүйесі', body:'Күн жүйесінде 8 планета бар. Күнге жақындығы бойынша: Меркурий, Венера, Жер, Марс, Юпитер, Сатурн, Уран, Нептун. Жер 3-орында тұр.' },
+  ],
+  kazakh: [
+    { title:'Сөз таптары', body:'Қазақ тілінде 9 сөз табы бар: зат есім, сын есім, сан есім, есімдік, етістік, үстеу, шылау, одағай, еліктеу сөздер. Зат есім — затты, кімді, нені білдіреді. Сын есім — заттың сынын, белгісін білдіреді.' },
+    { title:'Сөйлем мүшелері', body:'Бастауыш (кім? не?), баяндауыш (не істеді?), толықтауыш (кімді? нені?), анықтауыш (қандай?), пысықтауыш (қалай? қашан? қайда?). Бастауыш пен баяндауыш — сөйлемнің негізгі мүшелері.' },
+    { title:'Пунктуация', body:'Үтір — санамалауда, жалғаулықтарда; Нүкте — аяқталған сөйлем; Сұрау белгісі — сұраулы сөйлем; Леп белгісі — леп сөйлемінде; Қос нүкте — тізімді алдыңғы сөйлемден бөліп тұрады.' },
+  ],
+  russian: [
+    { title:'Части речи', body:'В русском языке 10 частей речи: существительное, прилагательное, числительное, местоимение, глагол, наречие, предлог, союз, частица, междометие. Существительное отвечает на вопросы кто? что?' },
+    { title:'Падежи', body:'В русском языке 6 падежей: Именительный (кто? что?), Родительный (кого? чего?), Дательный (кому? чему?), Винительный (кого? что?), Творительный (кем? чем?), Предложный (о ком? о чём?).' },
+    { title:'Глаголы', body:'Глаголы изменяются по лицам, числам и временам. Времена: настоящее, прошедшее, будущее. Виды: совершенный (что сделать?) и несовершенный (что делать?).' },
+  ],
+  english: [
+    { title:'Present Tenses', body:'Present Simple: I go to school. (habit). Present Continuous: I am going now. (action now). Present Perfect: I have gone there. (completed with result). Present Perfect Continuous: I have been going for 2 hours. (duration).' },
+    { title:'Articles: a, an, the', body:'"A/an" — indefinite article, used before countable singular nouns mentioned for the first time. "The" — definite article, used when noun is specific or already mentioned. No article — before plural or uncountable nouns in general sense.' },
+    { title:'Vocabulary Strategies', body:'Learn words in context, not in isolation. Use spaced repetition (review after 1 day, 3 days, 1 week, 1 month). Group words by topic. Make sentences with new words. NIS tests often have 15-20 vocabulary questions!' },
+  ],
+};
+
+const LEADERBOARD_MOCK = [
+  { name:'Айдос Сейтқали', score:2340, rank:'Қыран', avatar:'🦅', city:'Шымкент' },
+  { name:'Зарина Нұрланова', score:1980, rank:'Шебер', avatar:'🏆', city:'Алматы' },
+  { name:'Дамир Жұматов', score:1750, rank:'Шебер', avatar:'🏆', city:'Астана' },
+  { name:'Арайлым Бекова', score:1420, rank:'Дарын', avatar:'🔮', city:'Тараз' },
+  { name:'Ерлан Асанов', score:1200, rank:'Дарын', avatar:'🔮', city:'Қызылорда' },
+  { name:'Мадина Тоқтар', score:980, rank:'Дарын', avatar:'🔮', city:'Шымкент' },
+  { name:'Нұрлан Серіков', score:760, rank:'Зерек', avatar:'⚡', city:'Семей' },
+  { name:'Камила Ахметова', score:540, rank:'Зерек', avatar:'⚡', city:'Атырау' },
+];
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+function getRank(pts) {
+  let r = RANKS[0];
+  for(const rank of RANKS) { if(pts >= rank.min) r = rank; }
+  return r;
+}
+function getNextRank(pts) {
+  for(const rank of RANKS) { if(pts < rank.min) return rank; }
+  return null;
+}
+function useLocalState(key, def) {
+  const [val, setVal] = useState(() => {
+    try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : def; } catch { return def; }
+  });
+  const set = useCallback(v => {
+    setVal(v);
+    try { localStorage.setItem(key, JSON.stringify(v)); } catch {}
+  }, [key]);
+  return [val, set];
+}
+
+// ─── SVG CHART ───────────────────────────────────────────────────────────────
+function RadarChart({ data }) {
+  const cx=130, cy=130, r=90, n=data.length;
+  const pts = data.map((d,i) => {
+    const angle = (Math.PI*2*i/n) - Math.PI/2;
+    const ratio = d.val/100;
+    return { x: cx+r*ratio*Math.cos(angle), y: cy+r*ratio*Math.sin(angle), lx: cx+(r+22)*Math.cos(angle), ly: cy+(r+22)*Math.sin(angle), label:d.label };
+  });
+  const bgPts = Array.from({length:n},(_,i)=>{const a=(Math.PI*2*i/n)-Math.PI/2;return `${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`;}).join(' ');
+  const fillPts = pts.map(p=>`${p.x},${p.y}`).join(' ');
+  return (
+    <svg viewBox="0 0 260 260" style={{width:'100%',maxWidth:260}}>
+      {[0.25,0.5,0.75,1].map(s=>(
+        <polygon key={s} points={Array.from({length:n},(_,i)=>{const a=(Math.PI*2*i/n)-Math.PI/2;return `${cx+r*s*Math.cos(a)},${cy+r*s*Math.sin(a)}`;}).join(' ')} fill="none" stroke="var(--border)" strokeWidth="1"/>
+      ))}
+      {Array.from({length:n},(_,i)=>{const a=(Math.PI*2*i/n)-Math.PI/2;return <line key={i} x1={cx} y1={cy} x2={cx+r*Math.cos(a)} y2={cy+r*Math.sin(a)} stroke="var(--border)" strokeWidth="1"/>;})}
+      <polygon points={fillPts} fill="rgba(14,165,233,0.18)" stroke="#0ea5e9" strokeWidth="2"/>
+      {pts.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="4" fill="#0ea5e9"/>)}
+      {pts.map((p,i)=><text key={i} x={p.lx} y={p.ly} textAnchor="middle" dominantBaseline="middle" fontSize="11" fill="var(--muted)" fontFamily="DM Sans">{p.label}</text>)}
+    </svg>
+  );
+}
+
+function BarChart({ data }) {
+  const max = Math.max(...data.map(d=>d.val),1);
+  const W=300, H=140, pad=10, bw=28;
+  return (
+    <svg viewBox={`0 0 ${W} ${H+30}`} style={{width:'100%'}}>
+      {data.map((d,i) => {
+        const x = pad + i*(bw+16);
+        const bh = (d.val/max)*(H-20);
+        const y = H - bh;
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width={bw} height={bh} rx="6" fill={d.color||'#0ea5e9'} opacity=".85"/>
+            <text x={x+bw/2} y={y-6} textAnchor="middle" fontSize="11" fill="var(--text)" fontFamily="DM Sans" fontWeight="600">{d.val}</text>
+            <text x={x+bw/2} y={H+18} textAnchor="middle" fontSize="10" fill="var(--muted)" fontFamily="DM Sans">{d.label}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+// ─── MAIN APP ────────────────────────────────────────────────────────────────
+function App() {
+  const [dark, setDark] = useLocalState('nq_dark', true);
+  const [tab, setTab] = useState('dashboard');
+  const [points, setPoints] = useLocalState('nq_pts', 0);
+  const [subjectProgress, setSubjectProgress] = useLocalState('nq_prog', {math:10,science:5,kazakh:8,russian:3,english:6});
+  const [quizDone, setQuizDone] = useLocalState('nq_quizdone', []);
+  const [name, setName] = useLocalState('nq_name', '');
+  const [nameInput, setNameInput] = useState('');
+  const [showNameModal, setShowNameModal] = useState(false);
+  const [sideOpen, setSideOpen] = useState(true);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+  }, [dark]);
+
+  useEffect(() => {
+    if(!name) setShowNameModal(true);
+  }, []);
+
+  const rank = getRank(points);
+  const nextRank = getNextRank(points);
+  const rankProgress = nextRank ? Math.min(100, ((points - rank.min)/(nextRank.min - rank.min))*100) : 100;
+
+  const addPoints = (n) => setPoints(p => p+n);
+
+  const NAV = [
+    { id:'dashboard', label:'Басты бет', icon:'LayoutDashboard' },
+    { id:'stats', label:'Статистика', icon:'BarChart2' },
+    { id:'math', label:'Математика', icon:'Calculator' },
+    { id:'science', label:'Жаратылыс', icon:'Microscope' },
+    { id:'kazakh', label:'Қазақша', icon:'BookOpen' },
+    { id:'russian', label:'Орысша', icon:'Book' },
+    { id:'english', label:'Ағылшынша', icon:'Globe' },
+    { id:'quiz', label:'Тест орталығы', icon:'Zap' },
+    { id:'videos', label:'Видео академия', icon:'Youtube' },
+    { id:'leaderboard', label:'Рейтинг', icon:'Trophy' },
+  ];
+
+  const LI = lucide;
+
+  return (
+    <div style={{display:'flex',minHeight:'100vh',position:'relative'}}>
+      {/* Name Modal */}
+      {showNameModal && (
+        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.6)',zIndex:999,display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <div className="card fade-in" style={{padding:32,maxWidth:380,width:'90%',textAlign:'center'}}>
+            <div style={{fontSize:48,marginBottom:12}}>🎓</div>
+            <h2 style={{fontFamily:'Syne',fontSize:24,fontWeight:800,marginBottom:8}}>Nis Qadam-ға қош келдің!</h2>
+            <p style={{color:'var(--muted)',marginBottom:20,fontSize:14}}>НИС-ке дайындалу платформасы. Атыңды жаз:</p>
+            <input type="text" placeholder="Атың..." value={nameInput} onChange={e=>setNameInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&nameInput.trim()){setName(nameInput.trim());setShowNameModal(false);addPoints(50);}}}
+              style={{marginBottom:16}}/>
+            <button className="btn-primary" style={{width:'100%'}} onClick={()=>{if(nameInput.trim()){setName(nameInput.trim());setShowNameModal(false);addPoints(50);}}}>
+              Кіру →
+            </button>
+            <p style={{color:'var(--muted)',fontSize:12,marginTop:12}}>Тіркелгенің үшін +50 Qadam Points! 🎁</p>
+          </div>
+        </div>
+      )}
+
+      {/* Sidebar */}
+      <aside style={{width: sideOpen?220:64, minWidth: sideOpen?220:64, background:'var(--surface)', borderRight:'1px solid var(--border)', display:'flex', flexDirection:'column', padding:'20px 12px', transition:'all .3s', overflow:'hidden', position:'sticky', top:0, height:'100vh'}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:24,paddingLeft:4}}>
+          <span style={{fontSize:28}}>🎯</span>
+          {sideOpen && <span style={{fontFamily:'Syne',fontWeight:800,fontSize:17,whiteSpace:'nowrap'}}>Nis Qadam</span>}
+        </div>
+        <nav style={{flex:1,display:'flex',flexDirection:'column',gap:2}}>
+          {NAV.map(n => {
+            const Icon = LI[n.icon];
+            return (
+              <button key={n.id} className={`sidebar-link ${tab===n.id?'active':''}`} onClick={()=>setTab(n.id)} style={{justifyContent: sideOpen?'flex-start':'center'}}>
+                {Icon && <Icon size={18} style={{flexShrink:0}}/>}
+                {sideOpen && <span>{n.label}</span>}
+              </button>
+            );
+          })}
+        </nav>
+        <div style={{borderTop:'1px solid var(--border)',paddingTop:12,marginTop:8}}>
+          <button className="sidebar-link" onClick={()=>setSideOpen(o=>!o)} style={{justifyContent: sideOpen?'flex-start':'center'}}>
+            {sideOpen ? <LI.PanelLeftClose size={18}/> : <LI.PanelLeftOpen size={18}/>}
+            {sideOpen && <span>Жиыстыру</span>}
+          </button>
+          <button className="sidebar-link" onClick={()=>setDark(d=>!d)} style={{justifyContent: sideOpen?'flex-start':'center'}}>
+            {dark ? <LI.Sun size={18}/> : <LI.Moon size={18}/>}
+            {sideOpen && <span>{dark?'Жарық':'Қараңғы'}</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <main style={{flex:1,overflow:'auto',minWidth:0}}>
+        {/* Header */}
+        <header style={{borderBottom:'1px solid var(--border)',background:'var(--surface)',padding:'14px 28px',display:'flex',alignItems:'center',gap:16,position:'sticky',top:0,zIndex:10}}>
+          <div style={{flex:1}}>
+            <h1 style={{fontFamily:'Syne',fontWeight:700,fontSize:18}}>{NAV.find(n=>n.id===tab)?.label || 'Басты бет'}</h1>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <div className="rank-badge" style={{background:`${rank.color}22`,color:rank.color}}>
+              <span>{rank.icon}</span><span>{rank.name}</span>
+            </div>
+            <div style={{background:'rgba(14,165,233,.1)',color:'var(--accent)',borderRadius:99,padding:'4px 12px',fontSize:13,fontWeight:700,fontFamily:'Syne'}}>
+              {points} pts
+            </div>
+            <div style={{width:32,height:32,borderRadius:'50%',background:'linear-gradient(135deg,#0ea5e9,#8b5cf6)',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:14,fontFamily:'Syne'}}>
+              {name?name[0].toUpperCase():'?'}
+            </div>
+          </div>
+        </header>
+
+        <div style={{padding:'28px',maxWidth:1100,margin:'0 auto'}} className="fade-in">
+          {tab==='dashboard' && <Dashboard name={name} points={points} rank={rank} nextRank={nextRank} rankProgress={rankProgress} subjectProgress={subjectProgress} setTab={setTab} quizDone={quizDone}/>}
+          {tab==='stats' && <Stats subjectProgress={subjectProgress} points={points} quizDone={quizDone}/>}
+          {tab==='math' && <SubjectPage subject="math" theory={THEORY_BLOCKS.math} progress={subjectProgress.math} onStudy={()=>{setSubjectProgress(p=>({...p,math:Math.min(100,p.math+5)}));addPoints(10);}}/>}
+          {tab==='science' && <SubjectPage subject="science" theory={THEORY_BLOCKS.science} progress={subjectProgress.science} onStudy={()=>{setSubjectProgress(p=>({...p,science:Math.min(100,p.science+5)}));addPoints(10);}}/>}
+          {tab==='kazakh' && <SubjectPage subject="kazakh" theory={THEORY_BLOCKS.kazakh} progress={subjectProgress.kazakh} onStudy={()=>{setSubjectProgress(p=>({...p,kazakh:Math.min(100,p.kazakh+5)}));addPoints(10);}}/>}
+          {tab==='russian' && <SubjectPage subject="russian" theory={THEORY_BLOCKS.russian} progress={subjectProgress.russian} onStudy={()=>{setSubjectProgress(p=>({...p,russian:Math.min(100,p.russian+5)}));addPoints(10);}}/>}
+          {tab==='english' && <SubjectPage subject="english" theory={THEORY_BLOCKS.english} progress={subjectProgress.english} onStudy={()=>{setSubjectProgress(p=>({...p,english:Math.min(100,p.english+5)}));addPoints(10);}}/>}
+          {tab==='quiz' && <QuizEngine questions={QUIZ_QUESTIONS} quizDone={quizDone} setQuizDone={setQuizDone} addPoints={addPoints} setSubjectProgress={setSubjectProgress}/>}
+          {tab==='videos' && <VideoAcademy videos={VIDEOS} addPoints={addPoints}/>}
+          {tab==='leaderboard' && <Leaderboard mockData={LEADERBOARD_MOCK} name={name} points={points} rank={rank}/>}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+function Dashboard({ name, points, rank, nextRank, rankProgress, subjectProgress, setTab, quizDone }) {
+  const totalStudied = Object.values(subjectProgress).reduce((a,b)=>a+b,0);
+  const avgProgress = Math.round(totalStudied/SUBJECTS.length);
+  return (
+    <div>
+      {/* Hero Card */}
+      <div className="card" style={{padding:28,marginBottom:20,background:'linear-gradient(135deg,#0369a1,#0ea5e9,#38bdf8)',border:'none',color:'#fff',position:'relative',overflow:'hidden'}}>
+        <div style={{position:'absolute',right:-30,top:-30,width:180,height:180,borderRadius:'50%',background:'rgba(255,255,255,.08)'}}/>
+        <div style={{position:'absolute',right:40,bottom:-40,width:120,height:120,borderRadius:'50%',background:'rgba(255,255,255,.05)'}}/>
+        <h2 style={{fontFamily:'Syne',fontWeight:800,fontSize:26,marginBottom:4}}>Сәлем, {name||'Батыр'}! 👋</h2>
+        <p style={{opacity:.85,fontSize:15,marginBottom:20}}>НИС-ке дайындалуды жалғастыр. Бүгін де мықты бол!</p>
+        <div style={{display:'flex',gap:24,flexWrap:'wrap'}}>
+          <div><div style={{fontSize:28,fontFamily:'Syne',fontWeight:800}}>{points}</div><div style={{opacity:.8,fontSize:13}}>Qadam Points</div></div>
+          <div><div style={{fontSize:28,fontFamily:'Syne',fontWeight:800}}>{quizDone.length}</div><div style={{opacity:.8,fontSize:13}}>Тест бітірдім</div></div>
+          <div><div style={{fontSize:28,fontFamily:'Syne',fontWeight:800}}>{avgProgress}%</div><div style={{opacity:.8,fontSize:13}}>Орта үлгерім</div></div>
+        </div>
+      </div>
+
+      {/* Rank Card */}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:16,marginBottom:20}}>
+        <div className="card" style={{padding:24}}>
+          <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:16}}>
+            <div style={{width:48,height:48,borderRadius:12,background:`${rank.color}22`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:24}}>{rank.icon}</div>
+            <div>
+              <div style={{fontFamily:'Syne',fontWeight:700,fontSize:18}}>{rank.name}</div>
+              <div style={{color:'var(--muted)',fontSize:13}}>Қазіргі дәреже</div>
+            </div>
+          </div>
+          {nextRank && (
+            <>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:13,color:'var(--muted)',marginBottom:6}}>
+                <span>{points} pts</span>
+                <span>Келесі: {nextRank.name} ({nextRank.min} pts)</span>
+              </div>
+              <div className="progress-bar"><div className="progress-fill" style={{width:`${rankProgress}%`}}/></div>
+              <div style={{marginTop:8,fontSize:13,color:'var(--muted)'}}>Жетіспейді: <b style={{color:'var(--accent)'}}>{nextRank.min-points} pts</b></div>
+            </>
+          )}
+          {!nextRank && <div style={{color:'#f59e0b',fontWeight:700,marginTop:8}}>🏆 Максималды дәреже!</div>}
+          <div style={{marginTop:16,display:'flex',gap:6,flexWrap:'wrap'}}>
+            {RANKS.map(r => (
+              <div key={r.name} style={{padding:'3px 10px',borderRadius:99,fontSize:11,fontFamily:'Syne',fontWeight:700,background:`${r.color}${points>=r.min?'33':'11'}`,color:points>=r.min?r.color:'var(--muted)',border:`1px solid ${r.color}${points>=r.min?'55':'22'}`}}>
+                {r.icon} {r.name}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="card" style={{padding:24}}>
+          <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:16,marginBottom:14}}>Жылдам бастау</h3>
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            {[
+              { label:'Тест тапсыру', sub:'20+ сұрақ, нақты түсіндіру', tab:'quiz', icon:'⚡', color:'#0ea5e9' },
+              { label:'Видео сабақ', sub:'YouTube арналарынан үздік', tab:'videos', icon:'🎬', color:'#ef4444' },
+              { label:'Теория оқу', sub:'Математика, Жаратылыс...', tab:'math', icon:'📖', color:'#10b981' },
+            ].map(a => (
+              <button key={a.tab} onClick={()=>setTab(a.tab)} style={{display:'flex',alignItems:'center',gap:12,padding:'12px 14px',borderRadius:10,border:'1px solid var(--border)',background:'transparent',cursor:'pointer',textAlign:'left',transition:'all .2s'}}
+                onMouseOver={e=>e.currentTarget.style.borderColor=a.color}
+                onMouseOut={e=>e.currentTarget.style.borderColor='var(--border)'}>
+                <span style={{fontSize:22}}>{a.icon}</span>
+                <div>
+                  <div style={{fontWeight:600,fontSize:14,color:'var(--text)'}}>{a.label}</div>
+                  <div style={{fontSize:12,color:'var(--muted)'}}>{a.sub}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Subject Progress */}
+      <div className="card" style={{padding:24}}>
+        <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:16,marginBottom:16}}>Пәндер бойынша үлгерім</h3>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12}}>
+          {SUBJECTS.map(s => (
+            <div key={s.id} style={{padding:14,borderRadius:12,border:'1px solid var(--border)',cursor:'pointer'}} onClick={()=>setTab(s.id)}>
+              <div style={{fontSize:26,marginBottom:6}}>{s.icon}</div>
+              <div style={{fontWeight:600,fontSize:13,marginBottom:8}}>{s.label}</div>
+              <div className="progress-bar" style={{marginBottom:4}}><div className="progress-fill" style={{width:`${subjectProgress[s.id]}%`,background:`linear-gradient(90deg,${s.color},${s.color}aa)`}}/></div>
+              <div style={{fontSize:12,color:'var(--muted)'}}>{subjectProgress[s.id]}%</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── STATS ───────────────────────────────────────────────────────────────────
+function Stats({ subjectProgress, points, quizDone }) {
+  const radarData = SUBJECTS.map(s=>({label:s.label.slice(0,4),val:subjectProgress[s.id]}));
+  const barData = SUBJECTS.map(s=>({label:s.label.slice(0,4),val:subjectProgress[s.id],color:s.color}));
+  const correctCount = quizDone.filter(q=>q.correct).length;
+  const accuracy = quizDone.length ? Math.round((correctCount/quizDone.length)*100) : 0;
+  const subjectScores = {};
+  SUBJECTS.forEach(s=>{
+    const relevant = quizDone.filter(q=>q.subject===s.id);
+    subjectScores[s.id] = relevant.length ? Math.round((relevant.filter(q=>q.correct).length/relevant.length)*100) : 0;
+  });
+  return (
+    <div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:14,marginBottom:20}}>
+        {[
+          { label:'Жалпы ұпай', val:points, icon:'⭐', color:'#f59e0b' },
+          { label:'Тест дұрыс', val:`${accuracy}%`, icon:'✅', color:'#10b981' },
+          { label:'Тест саны', val:quizDone.length, icon:'📝', color:'#0ea5e9' },
+          { label:'Орта үлгерім', val:`${Math.round(Object.values(subjectProgress).reduce((a,b)=>a+b,0)/SUBJECTS.length)}%`, icon:'📊', color:'#8b5cf6' },
+        ].map(s => (
+          <div key={s.label} className="card" style={{padding:20,display:'flex',alignItems:'center',gap:14}}>
+            <div style={{fontSize:32}}>{s.icon}</div>
+            <div>
+              <div style={{fontFamily:'Syne',fontWeight:800,fontSize:24,color:s.color}}>{s.val}</div>
+              <div style={{fontSize:13,color:'var(--muted)'}}>{s.label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:16,marginBottom:20}}>
+        <div className="card" style={{padding:24,display:'flex',flexDirection:'column',alignItems:'center'}}>
+          <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:15,marginBottom:16,alignSelf:'flex-start'}}>Радар диаграмма</h3>
+          <RadarChart data={radarData}/>
+        </div>
+        <div className="card" style={{padding:24}}>
+          <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:15,marginBottom:16}}>Үлгерім диаграммасы</h3>
+          <BarChart data={barData}/>
+        </div>
+      </div>
+      <div className="card" style={{padding:24}}>
+        <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:15,marginBottom:14}}>Пән бойынша тест нәтижесі</h3>
+        {SUBJECTS.map(s => (
+          <div key={s.id} className="stat-bar-wrap">
+            <span style={{width:80,fontSize:13,color:'var(--muted)',flexShrink:0}}>{s.label}</span>
+            <div className="stat-bar-bg"><div className="stat-bar-fill" style={{width:`${subjectScores[s.id]}%`,background:s.color}}/></div>
+            <span style={{width:36,fontSize:13,fontWeight:600,textAlign:'right',color:s.color}}>{subjectScores[s.id]}%</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── SUBJECT PAGE ────────────────────────────────────────────────────────────
+function SubjectPage({ subject, theory, progress, onStudy }) {
+  const [openIdx, setOpenIdx] = useState(null);
+  const s = SUBJECTS.find(s=>s.id===subject);
+  const practiceQ = QUIZ_QUESTIONS.filter(q=>q.subject===subject);
+  const [pracIdx, setPracIdx] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [studied, setStudied] = useState([]);
+
+  return (
+    <div>
+      <div className="card" style={{padding:24,marginBottom:16,display:'flex',alignItems:'center',gap:16,background:`linear-gradient(135deg,${s.color}22,${s.color}08)`}}>
+        <span style={{fontSize:44}}>{s.icon}</span>
+        <div style={{flex:1}}>
+          <h2 style={{fontFamily:'Syne',fontWeight:800,fontSize:22}}>{s.label}</h2>
+          <p style={{color:'var(--muted)',fontSize:14,marginTop:4}}>Теориялық материалдарды оқып, жаттығулар орында</p>
+          <div style={{display:'flex',alignItems:'center',gap:10,marginTop:10}}>
+            <div className="progress-bar" style={{flex:1,maxWidth:240}}><div className="progress-fill" style={{width:`${progress}%`,background:`linear-gradient(90deg,${s.color},${s.color}99)`}}/></div>
+            <span style={{fontSize:13,fontWeight:600,color:s.color}}>{progress}%</span>
+          </div>
+        </div>
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:16,marginBottom:16}}>
+        <div>
+          <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:16,marginBottom:12}}>📚 Теориялық блоктар</h3>
+          {theory.map((t,i) => (
+            <div key={i} className="card" style={{marginBottom:10,overflow:'hidden'}}>
+              <button style={{width:'100%',padding:'14px 18px',background:'transparent',border:'none',cursor:'pointer',display:'flex',justifyContent:'space-between',alignItems:'center',fontFamily:'DM Sans',fontSize:15,fontWeight:600,color:'var(--text)'}}
+                onClick={()=>{setOpenIdx(openIdx===i?null:i);if(openIdx!==i&&!studied.includes(i)){setStudied(p=>[...p,i]);onStudy();}}}>
+                <span>{t.title}</span>
+                <span style={{color:'var(--accent)',fontSize:18}}>{openIdx===i?'▲':'▼'}</span>
+              </button>
+              {openIdx===i && (
+                <div style={{padding:'0 18px 16px',color:'var(--muted)',fontSize:14,lineHeight:1.7,borderTop:'1px solid var(--border)'}}>
+                  <div style={{paddingTop:12}}>{t.body}</div>
+                  {!studied.includes(i) && <div style={{marginTop:10,color:s.color,fontSize:13,fontWeight:600}}>+10 pts алдың! 🎉</div>}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <div>
+          <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:16,marginBottom:12}}>🧠 Жылдам жаттығу</h3>
+          {practiceQ.length > 0 ? (
+            <div className="card" style={{padding:20}}>
+              <div style={{fontSize:13,color:'var(--muted)',marginBottom:10}}>Сұрақ {pracIdx+1}/{practiceQ.length}</div>
+              <p style={{fontSize:15,fontWeight:600,marginBottom:16}}>{practiceQ[pracIdx].q}</p>
+              <div style={{display:'flex',flexDirection:'column',gap:8}}>
+                {practiceQ[pracIdx].opts.map((opt,oi) => (
+                  <button key={oi} className={`quiz-option ${selected!==null?(oi===practiceQ[pracIdx].ans?'correct':oi===selected?'wrong':''):''}`}
+                    disabled={selected!==null} onClick={()=>setSelected(oi)}>
+                    {String.fromCharCode(65+oi)}. {opt}
+                  </button>
+                ))}
+              </div>
+              {selected!==null && (
+                <div style={{marginTop:12,padding:'10px 14px',borderRadius:10,background:'rgba(14,165,233,.08)',fontSize:13,color:'var(--muted)'}}>
+                  <b style={{color:'var(--accent)'}}>Түсіндіру:</b> {practiceQ[pracIdx].exp}
+                </div>
+              )}
+              {selected!==null && (
+                <button className="btn-primary" style={{marginTop:12,width:'100%'}} onClick={()=>{setPracIdx(i=>(i+1)%practiceQ.length);setSelected(null);}}>
+                  Келесі →
+                </button>
+              )}
+            </div>
+          ) : <div className="card" style={{padding:20,color:'var(--muted)',fontSize:14}}>Бұл пән бойынша жаттығу сұрақтары жоқ.</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── QUIZ ENGINE ─────────────────────────────────────────────────────────────
+function QuizEngine({ questions, quizDone, setQuizDone, addPoints, setSubjectProgress }) {
+  const [started, setStarted] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [qIdx, setQIdx] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [answers, setAnswers] = useState([]);
+  const [finished, setFinished] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const timerRef = useRef(null);
+
+  const filteredQ = filter==='all' ? questions : questions.filter(q=>q.subject===filter);
+
+  useEffect(() => {
+    if(started && !finished && selected===null) {
+      setTimeLeft(30);
+      timerRef.current = setInterval(()=>{
+        setTimeLeft(t=>{
+          if(t<=1){clearInterval(timerRef.current);handleAnswer(-1);return 0;}
+          return t-1;
+        });
+      },1000);
+    }
+    return ()=>clearInterval(timerRef.current);
+  },[started,qIdx,finished]);
+
+  function handleAnswer(oi) {
+    clearInterval(timerRef.current);
+    setSelected(oi);
+    const q = filteredQ[qIdx];
+    const correct = oi===q.ans;
+    const entry = { id:q.id, subject:q.subject, correct, timeLeft };
+    setAnswers(a=>[...a,entry]);
+    if(correct) {
+      addPoints(20);
+      setSubjectProgress(p=>({...p,[q.subject]:Math.min(100,(p[q.subject]||0)+3)}));
+    }
+  }
+
+  function nextQ() {
+    if(qIdx+1 < filteredQ.length) { setQIdx(i=>i+1); setSelected(null); }
+    else { setFinished(true); setQuizDone(d=>[...d,...answers]); }
+  }
+
+  function restart() {
+    setStarted(false); setQIdx(0); setSelected(null); setAnswers([]); setFinished(false); setTimeLeft(30);
+  }
+
+  if(!started) return (
+    <div style={{maxWidth:620,margin:'0 auto'}}>
+      <div className="card" style={{padding:32,textAlign:'center',marginBottom:16}}>
+        <div style={{fontSize:52,marginBottom:12}}>⚡</div>
+        <h2 style={{fontFamily:'Syne',fontWeight:800,fontSize:24,marginBottom:8}}>Тест орталығы</h2>
+        <p style={{color:'var(--muted)',marginBottom:20,fontSize:15}}>22 сұрақ, 5 пән, толық түсіндірмелер. Дұрыс жауап үшін +20 pts!</p>
+        <div style={{marginBottom:20}}>
+          <label style={{fontSize:13,color:'var(--muted)',marginBottom:8,display:'block'}}>Пән таңда:</label>
+          <div style={{display:'flex',flexWrap:'wrap',gap:8,justifyContent:'center'}}>
+            {[{id:'all',label:'Барлығы'},...SUBJECTS].map(s=>(
+              <button key={s.id} className={`tab-btn ${filter===s.id?'active':''}`} onClick={()=>setFilter(s.id)}>{s.label||s.id}</button>
+            ))}
+          </div>
+        </div>
+        <p style={{fontSize:13,color:'var(--muted)',marginBottom:20}}>Таңдалған сұрақ саны: <b style={{color:'var(--accent)'}}>{filteredQ.length}</b></p>
+        <button className="btn-primary" style={{fontSize:16,padding:'12px 40px'}} onClick={()=>setStarted(true)}>Бастау →</button>
+      </div>
+      {quizDone.length>0 && (
+        <div className="card" style={{padding:20}}>
+          <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:15,marginBottom:12}}>Соңғы нәтижелер</h3>
+          <p style={{color:'var(--muted)',fontSize:14}}>Барлығы: {quizDone.length} · Дұрыс: {quizDone.filter(q=>q.correct).length} · Дәлдік: {Math.round(quizDone.filter(q=>q.correct).length/quizDone.length*100)}%</p>
+        </div>
+      )}
+    </div>
+  );
+
+  if(finished) {
+    const correct = answers.filter(a=>a.correct).length;
+    const pct = Math.round(correct/answers.length*100);
+    return (
+      <div style={{maxWidth:540,margin:'0 auto'}}>
+        <div className="card fade-in" style={{padding:32,textAlign:'center'}}>
+          <div style={{fontSize:52,marginBottom:12}}>{pct>=80?'🏆':pct>=50?'👍':'📚'}</div>
+          <h2 style={{fontFamily:'Syne',fontWeight:800,fontSize:26,marginBottom:4}}>Тест аяқталды!</h2>
+          <div style={{fontFamily:'Syne',fontWeight:800,fontSize:48,color:pct>=80?'#10b981':pct>=50?'#f59e0b':'#ef4444',margin:'10px 0'}}>{pct}%</div>
+          <p style={{color:'var(--muted)',marginBottom:20}}>Дұрыс: {correct}/{answers.length} · Ұпай: +{correct*20} pts</p>
+          <div style={{display:'flex',gap:10,justifyContent:'center'}}>
+            <button className="btn-primary" onClick={restart}>Қайта тапсыру</button>
+            <button className="btn-ghost" onClick={()=>setStarted(false)}>Менюге</button>
+          </div>
+        </div>
+        <div className="card" style={{padding:20,marginTop:16}}>
+          <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:15,marginBottom:12}}>Нәтиже талдауы</h3>
+          {answers.map((a,i)=>{
+            const q = questions.find(x=>x.id===a.id);
+            return (
+              <div key={i} style={{display:'flex',alignItems:'flex-start',gap:10,padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+                <span style={{fontSize:18}}>{a.correct?'✅':'❌'}</span>
+                <div>
+                  <div style={{fontSize:14,fontWeight:500}}>{q?.q}</div>
+                  {!a.correct && <div style={{fontSize:13,color:'var(--muted)',marginTop:2}}>{q?.exp}</div>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const q = filteredQ[qIdx];
+  const timerPct = (timeLeft/30)*100;
+  return (
+    <div style={{maxWidth:580,margin:'0 auto'}}>
+      <div className="card fade-in" style={{padding:28}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}>
+          <div>
+            <div style={{fontSize:13,color:'var(--muted)'}}>Сұрақ {qIdx+1} / {filteredQ.length}</div>
+            <div style={{display:'flex',gap:4,marginTop:4}}>
+              {filteredQ.map((_,i)=><div key={i} style={{width:18,height:5,borderRadius:99,background:i<qIdx?'#10b981':i===qIdx?'var(--accent)':'var(--border)'}}/>)}
+            </div>
+          </div>
+          <div className="timer-circle" style={{borderColor:timeLeft<10?'#ef4444':timeLeft<20?'#f59e0b':'var(--border)',color:timeLeft<10?'#ef4444':timeLeft<20?'#f59e0b':'var(--text)'}}>
+            {timeLeft}
+          </div>
+        </div>
+        <div style={{marginBottom:6}}>
+          <span style={{fontSize:11,padding:'3px 8px',borderRadius:99,background:'var(--border)',color:'var(--muted)',fontWeight:600}}>
+            {SUBJECTS.find(s=>s.id===q.subject)?.icon} {SUBJECTS.find(s=>s.id===q.subject)?.label}
+          </span>
+        </div>
+        <h2 style={{fontSize:18,fontWeight:700,marginBottom:20,lineHeight:1.5}}>{q.q}</h2>
+        <div style={{display:'flex',flexDirection:'column',gap:10}}>
+          {q.opts.map((opt,oi)=>(
+            <button key={oi} className={`quiz-option ${selected!==null?(oi===q.ans?'correct':oi===selected?'wrong':''):''}`}
+              disabled={selected!==null} onClick={()=>handleAnswer(oi)}>
+              <span style={{fontWeight:700,marginRight:8,color:'var(--accent)'}}>{String.fromCharCode(65+oi)}.</span>{opt}
+            </button>
+          ))}
+        </div>
+        {selected!==null && (
+          <>
+            <div style={{marginTop:16,padding:'12px 16px',borderRadius:12,background:'rgba(14,165,233,.08)',border:'1px solid rgba(14,165,233,.2)',fontSize:14,color:'var(--muted)'}}>
+              <b style={{color:'var(--accent)'}}>💡 Түсіндіру:</b> {q.exp}
+              {selected===q.ans && <div style={{color:'#10b981',fontWeight:600,marginTop:6}}>+20 pts алдың! 🎉</div>}
+            </div>
+            <button className="btn-primary" style={{marginTop:14,width:'100%'}} onClick={nextQ}>
+              {qIdx+1<filteredQ.length ? 'Келесі сұрақ →' : 'Нәтижені көру 🏁'}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── VIDEO ACADEMY ───────────────────────────────────────────────────────────
+function VideoAcademy({ videos, addPoints }) {
+  const [active, setActive] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const [watched, setWatched] = useState([]);
+  const filtered = filter==='all' ? videos : videos.filter(v=>v.subj===filter);
+  function watch(v) {
+    setActive(v);
+    if(!watched.includes(v.id)) { setWatched(w=>[...w,v.id]); addPoints(15); }
+  }
+  return (
+    <div>
+      <div style={{marginBottom:16,display:'flex',gap:8,flexWrap:'wrap'}}>
+        {[{id:'all',label:'Барлығы'},...SUBJECTS].map(s=>(
+          <button key={s.id} className={`tab-btn ${filter===s.id?'active':''}`} onClick={()=>setFilter(s.id)}>{s.label||s.id}</button>
+        ))}
+      </div>
+      {active && (
+        <div className="card" style={{marginBottom:20,overflow:'hidden'}}>
+          <div style={{position:'relative',paddingBottom:'56.25%',background:'#000'}}>
+            <iframe src={`https://www.youtube.com/embed/${active.ytId}?autoplay=1`} style={{position:'absolute',inset:0,width:'100%',height:'100%',border:'none'}} allowFullScreen allow="autoplay"/>
+          </div>
+          <div style={{padding:16}}>
+            <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:17}}>{active.title}</h3>
+            <div style={{display:'flex',gap:12,marginTop:6,fontSize:13,color:'var(--muted)'}}>
+              <span>📺 {active.channel}</span><span>⏱ {active.dur}</span>
+              {watched.includes(active.id) && <span style={{color:'#10b981'}}>✅ Видео +15 pts алдың!</span>}
+            </div>
+          </div>
+        </div>
+      )}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:14}}>
+        {filtered.map(v => {
+          const s = SUBJECTS.find(s=>s.id===v.subj);
+          return (
+            <div key={v.id} className="card" style={{overflow:'hidden',cursor:'pointer',transition:'transform .2s,box-shadow .2s',border: active?.id===v.id?`2px solid var(--accent)`:'1px solid var(--border)'}}
+              onClick={()=>watch(v)}
+              onMouseOver={e=>{e.currentTarget.style.transform='translateY(-3px)';e.currentTarget.style.boxShadow='0 8px 24px rgba(0,0,0,.12)'}}
+              onMouseOut={e=>{e.currentTarget.style.transform='';e.currentTarget.style.boxShadow=''}}>
+              <div style={{position:'relative',background:`${s?.color}22`,height:130,display:'flex',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
+                <img src={`https://img.youtube.com/vi/${v.ytId}/mqdefault.jpg`} alt={v.title} style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',opacity:.7}}/>
+                <div style={{position:'absolute',width:44,height:44,borderRadius:'50%',background:'rgba(0,0,0,.6)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+                  <span style={{fontSize:20,marginLeft:4}}>▶</span>
+                </div>
+                {watched.includes(v.id) && <div style={{position:'absolute',top:8,right:8,background:'#10b981',borderRadius:99,padding:'2px 8px',fontSize:11,color:'#fff',fontWeight:700}}>✓ Watched</div>}
+              </div>
+              <div style={{padding:12}}>
+                <div style={{fontSize:11,padding:'2px 8px',borderRadius:99,display:'inline-block',background:`${s?.color}22`,color:s?.color,marginBottom:6,fontWeight:600}}>{s?.label}</div>
+                <div style={{fontWeight:600,fontSize:13,lineHeight:1.4,marginBottom:4}}>{v.title}</div>
+                <div style={{fontSize:12,color:'var(--muted)'}}>{v.channel} · {v.dur}</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── LEADERBOARD ─────────────────────────────────────────────────────────────
+function Leaderboard({ mockData, name, points, rank }) {
+  const myEntry = { name: name||'Сен', score: points, rank: rank.name, avatar: rank.icon, city:'Шымкент', isMe:true };
+  const combined = [...mockData, myEntry].sort((a,b)=>b.score-a.score);
+  const myPos = combined.findIndex(e=>e.isMe)+1;
+
+  return (
+    <div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:14,marginBottom:20}}>
+        {[
+          { label:'Сенің орның', val:`#${myPos}`, icon:'📍', color:'#0ea5e9' },
+          { label:'Сенің ұпайың', val:points, icon:'⭐', color:'#f59e0b' },
+          { label:'Дәрежең', val:rank.name, icon:rank.icon, color:rank.color },
+          { label:'1-орын ұпайы', val:combined[0].score, icon:'🥇', color:'#10b981' },
+        ].map(s=>(
+          <div key={s.label} className="card" style={{padding:18,display:'flex',alignItems:'center',gap:12}}>
+            <span style={{fontSize:28}}>{s.icon}</span>
+            <div>
+              <div style={{fontFamily:'Syne',fontWeight:800,fontSize:20,color:s.color}}>{s.val}</div>
+              <div style={{fontSize:12,color:'var(--muted)'}}>{s.label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="card" style={{padding:20}}>
+        <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:16,marginBottom:16}}>🏆 Рейтинг кестесі</h3>
+        {combined.map((u,i)=>{
+          const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':null;
+          const r = RANKS.find(rr=>rr.name===u.rank)||RANKS[0];
+          return (
+            <div key={i} className="leaderboard-row" style={{background: u.isMe?'rgba(14,165,233,.08)':'', border:u.isMe?'1px solid rgba(14,165,233,.2)':'1px solid transparent',borderRadius:12,marginBottom:4}}>
+              <div style={{width:32,textAlign:'center',fontFamily:'Syne',fontWeight:800,fontSize:15,color:'var(--muted)'}}>
+                {medal||`#${i+1}`}
+              </div>
+              <div style={{width:36,height:36,borderRadius:'50%',background:`${r.color}33`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18}}>
+                {u.avatar}
+              </div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontWeight:600,fontSize:14,display:'flex',alignItems:'center',gap:6}}>
+                  {u.name}
+                  {u.isMe && <span style={{fontSize:11,background:'var(--accent)',color:'#fff',borderRadius:99,padding:'1px 7px',fontWeight:700}}>Сен</span>}
+                </div>
+                <div style={{fontSize:12,color:'var(--muted)'}}>{u.city}</div>
+              </div>
+              <div style={{textAlign:'right'}}>
+                <div style={{fontFamily:'Syne',fontWeight:700,fontSize:15,color:r.color}}>{u.score}</div>
+                <div style={{fontSize:11,color:'var(--muted)'}}>{u.rank}</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="card" style={{padding:20,marginTop:16}}>
+        <h3 style={{fontFamily:'Syne',fontWeight:700,fontSize:15,marginBottom:12}}>🎯 Ұпай жинау жолдары</h3>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:10}}>
+          {[
+            { how:'Тіркелу', pts:'+50 pts', icon:'🎁' },
+            { how:'Дұрыс жауап', pts:'+20 pts', icon:'✅' },
+            { how:'Теория оқу', pts:'+10 pts', icon:'📖' },
+            { how:'Видео қарау', pts:'+15 pts', icon:'🎬' },
+          ].map(r=>(
+            <div key={r.how} style={{padding:12,borderRadius:10,border:'1px solid var(--border)',display:'flex',alignItems:'center',gap:10}}>
+              <span style={{fontSize:22}}>{r.icon}</span>
+              <div>
+                <div style={{fontSize:13,fontWeight:600}}>{r.how}</div>
+                <div style={{fontSize:14,fontWeight:700,color:'var(--accent)'}}>{r.pts}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MOUNT ───────────────────────────────────────────────────────────────────
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
